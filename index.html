@@ -515,7 +515,7 @@
       color: #fff;
     }
 
-    /* Testimonial Section */
+    /* Testimonial Auto-Carousel Section */
     .testimonial-section {
       background: var(--sage-dark);
       color: #fff;
@@ -529,6 +529,19 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 2.8rem 2.4rem;
+    }
+
+    .testi-content {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .testi-content.fade-out {
+      opacity: 0;
+      transform: translateY(8px);
     }
 
     .testi-quote {
@@ -550,26 +563,26 @@
       color: rgba(255, 255, 255, 0.7);
     }
 
-    .testi-controls {
+    .testi-indicators {
       display: flex;
       justify-content: center;
-      gap: 0.75rem;
+      gap: 0.5rem;
       margin-top: 1.6rem;
     }
 
-    .testi-dot {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: transparent;
-      color: #fff;
+    .testi-pill {
+      width: 28px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
       cursor: pointer;
-      transition: background 0.25s;
+      transition: all 0.3s ease;
     }
 
-    .testi-dot:hover {
-      background: rgba(255, 255, 255, 0.2);
+    .testi-pill.active {
+      width: 44px;
+      background: var(--red-accent);
     }
 
     /* Contact Cards */
@@ -884,22 +897,25 @@
     </div>
   </section>
 
-  <!-- Testimonial Section -->
+  <!-- Testimonial Auto-Rotating Section -->
   <section id="testimoni" class="testimonial-section">
     <div class="container reveal">
       <span class="section-tag" style="color: #F4A2A3;">Kepercayaan Klien</span>
       <h2 class="section-title" style="color: #fff; margin-bottom: 2.2rem;">Apa Kata Mereka Tentang ETHUIS?</h2>
 
-      <div class="testi-card">
-        <p class="testi-quote" id="testiQuote">
-          "Proses pencarian rumah di kawasan BSD jauh lebih mudah bersama tim ETHUIS. Unit yang direkomendasikan sesuai dengan bujet keluarga kami, dan pengurusan legalitas hingga serah terima berjalan sangat transparan."
-        </p>
-        <div class="testi-author" id="testiAuthor">Keluarga Hendra Wijaya</div>
-        <div class="testi-role" id="testiRole">Pembeli Unit di BSD Foresta</div>
+      <div class="testi-card" id="testiCard">
+        <div class="testi-content" id="testiContent">
+          <p class="testi-quote" id="testiQuote">
+            "Proses pencarian rumah di kawasan BSD jauh lebih mudah bersama tim ETHUIS. Unit yang direkomendasikan sesuai dengan bujet keluarga kami, dan pengurusan legalitas hingga serah terima berjalan sangat transparan."
+          </p>
+          <div class="testi-author" id="testiAuthor">Keluarga Hendra Wijaya</div>
+          <div class="testi-role" id="testiRole">Pembeli Unit di BSD Foresta</div>
+        </div>
 
-        <div class="testi-controls">
-          <button class="testi-dot" onclick="prevTesti()" aria-label="Sebelumnya">&#8592;</button>
-          <button class="testi-dot" onclick="nextTesti()" aria-label="Berikutnya">&#8594;</button>
+        <div class="testi-indicators" id="testiIndicators">
+          <button class="testi-pill active" onclick="goToTesti(0)" aria-label="Review 1"></button>
+          <button class="testi-pill" onclick="goToTesti(1)" aria-label="Review 2"></button>
+          <button class="testi-pill" onclick="goToTesti(2)" aria-label="Review 3"></button>
         </div>
       </div>
     </div>
@@ -1048,7 +1064,7 @@
   </div>
 
   <script>
-    // Data Properti (Berdasarkan katalog ETHUIS)
+    // Data Properti
     const properties = [
       {
         id: 1,
@@ -1282,12 +1298,23 @@
         "Rp " + Math.round(monthly).toLocaleString("id-ID") + " / bulan";
     }
 
-    // Testimonial Carousel
+    // Testimonial Auto-Carousel (Ganti otomatis setiap 4 detik)
     function updateTesti() {
-      const t = testimonials[testiIdx];
-      document.getElementById("testiQuote").textContent = t.quote;
-      document.getElementById("testiAuthor").textContent = t.author;
-      document.getElementById("testiRole").textContent = t.role;
+      const content = document.getElementById("testiContent");
+      const pills = document.querySelectorAll(".testi-pill");
+      content.classList.add("fade-out");
+
+      pills.forEach((pill, index) => {
+        pill.classList.toggle("active", index === testiIdx);
+      });
+
+      setTimeout(() => {
+        const t = testimonials[testiIdx];
+        document.getElementById("testiQuote").textContent = t.quote;
+        document.getElementById("testiAuthor").textContent = t.author;
+        document.getElementById("testiRole").textContent = t.role;
+        content.classList.remove("fade-out");
+      }, 350);
     }
 
     function nextTesti() {
@@ -1295,10 +1322,22 @@
       updateTesti();
     }
 
-    function prevTesti() {
-      testiIdx = (testiIdx - 1 + testimonials.length) % testimonials.length;
+    function goToTesti(index) {
+      testiIdx = index;
       updateTesti();
+      resetTestiTimer();
     }
+
+    let testiTimer = setInterval(nextTesti, 4000);
+
+    function resetTestiTimer() {
+      clearInterval(testiTimer);
+      testiTimer = setInterval(nextTesti, 4000);
+    }
+
+    const testiCard = document.getElementById("testiCard");
+    testiCard.addEventListener("mouseenter", () => clearInterval(testiTimer));
+    testiCard.addEventListener("mouseleave", resetTestiTimer);
 
     // Sticky Navbar & Scroll Reveal
     window.addEventListener("scroll", () => {
